@@ -243,6 +243,7 @@ void DriftStationEditor::paint (juce::Graphics& g)
 
 void DriftStationEditor::resized()
 {
+    frameOverlay.attach (*this, 904.0f);
     const float s = (float) getWidth() / (float) W;
     panel.setBounds (0, 0, W, H);
     panel.setTransform (juce::AffineTransform::scale (s));

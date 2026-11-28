@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
+#include "FrameOverlay.h"
 #include "Look.h"
 #include "Knob.h"
 #include "Widgets.h"
@@ -50,6 +51,8 @@ private:
 // Plugin-Fenster: frei skalierbar (Seitenverhaeltnis fest), Groesse wird im Projekt gespeichert
 class DriftStationEditor : public juce::AudioProcessorEditor
 {
+    FrameOverlay frameOverlay;
+
 public:
     explicit DriftStationEditor (DriftStationProcessor&);
     void paint (juce::Graphics&) override;
