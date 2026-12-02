@@ -1,3 +1,6 @@
+### New in v0.3.6
+- Manuals (EN and DE) updated: new screenshot with the orange frame
+
 ### New in v0.3.5
 - **Frame**: the window now has the same 4 px orange frame as Gain, Dub Delay and Remember, so all plugins share one look
 
