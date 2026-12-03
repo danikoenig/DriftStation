@@ -9,7 +9,7 @@ class DriftStationProcessor;
 class SegmentSwitch : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    SegmentSwitch (juce::RangedAudioParameter& p, juce::StringArray labels, juce::Colour c);
+    SegmentSwitch (juce::RangedAudioParameter& p, juce::StringArray labels, juce::Colour c, bool firstIsOff = true);
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void setAccent (juce::Colour c) { colour = c; repaint(); }
@@ -20,6 +20,7 @@ private:
     juce::StringArray labels;
     juce::Colour colour;
     int index = 0;
+    bool firstOff = true;
 };
 
 // Taster, der nur gedrueckt aktiv ist (ERASE)
@@ -59,6 +60,35 @@ private:
     juce::String text;
     juce::Colour colour;
     bool down = false;
+};
+
+// Tempo-Fader im Stil des Technics SL-1200: Raste und gruene Lampe bei 0, oben = langsamer, unten = schneller.
+// Parameter "tempo" (-1..+1, positiv = schneller) und "temporange" (+/-8, +/-16, Tape).
+class TempoFader : public juce::Component, public juce::SettableTooltipClient, private juce::Timer
+{
+public:
+    explicit TempoFader (juce::AudioProcessorValueTreeState& apvts);
+    ~TempoFader() override { stopTimer(); }
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+    void mouseDoubleClick (const juce::MouseEvent&) override;
+    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
+    void setDimmed (bool d) { if (d != dimmed) { dimmed = d; repaint(); } }
+
+private:
+    void timerCallback() override;
+    juce::Rectangle<float> slot() const;
+    float valueFromY (float y) const;
+    void setValue (float v);
+
+    juce::RangedAudioParameter& tempo;
+    juce::RangedAudioParameter& range;
+    std::atomic<float>* algoParam = nullptr;
+    float value = 0.0f;
+    int rangeIdx = 1;
+    bool dragging = false, dimmed = false;
 };
 
 // Algorithmus-Wahl: 4 Typen x 3 Groessen

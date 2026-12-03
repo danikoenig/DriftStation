@@ -1,3 +1,11 @@
+### New in v1.0.0
+- **Tempo fader** next to the disc, like the pitch fader of a Technics SL-1200: the delays play slower (up) or faster (down) and the pitch follows, like tape. Centre detent with a lit bar, double-click resets, mouse wheel for fine steps
+- **Range switch**: 8 %, 16 % or TAPE (-50 % to +100 %, one octave down or up)
+- **Tape trick**: slow down, record, go back to 0, and the recording sounds higher and faster. Layer overdubs at different pitches
+- **Half Speed** is gone, the fader covers it (TAPE, -50 %)
+- Window is wider (1000 x 516) to make room for the fader
+- Manuals (EN and DE) and screenshot updated
+
 ### New in v0.3.6
 - Manuals (EN and DE) updated: new screenshot with the orange frame
 

@@ -22,7 +22,8 @@ namespace drift
         int algo = twoDelays, size = 1;
         float blur = 0.0f, drift = 0.3f, drive = 0.0f, supcom = 0.0f, fb = 0.95f;
         int hpf = 0, lpf = 0, record = 3;
-        bool reverse = false, erase = false, halfSpeed = false;
+        bool reverse = false, erase = false;
+        float speed = 1.0f;   // Varispeed: Bandgeschwindigkeit (1 = Original), Tonhoehe folgt dem Tempo
     };
 
     // TPT State Variable Filter (12 dB)

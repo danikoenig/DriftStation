@@ -63,7 +63,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout DriftStationProcessor::creat
                                   juce::StringArray { "Off", "Group 1", "Group 2", "All" }, 3));
     l.add (std::make_unique<APB> (juce::ParameterID { ParamIDs::reverse, 1 }, "Reverse", false));
     l.add (std::make_unique<APB> (juce::ParameterID { ParamIDs::erase, 1 }, "Erase", false));
-    l.add (std::make_unique<APB> (juce::ParameterID { ParamIDs::halfSpeed, 1 }, "Half Speed", false));
+    l.add (std::make_unique<APF> (juce::ParameterID { ParamIDs::tempo, 1 }, "Tempo",
+                                  juce::NormalisableRange<float> (-1.0f, 1.0f), 0.0f,
+                                  attr ([] (float v, int) { return juce::String (v); })));
+    l.add (std::make_unique<APC> (juce::ParameterID { ParamIDs::tempoRange, 1 }, "Tempo Range",
+                                  juce::StringArray { "+/-8 %", "+/-16 %", "Tape" }, 1));
     l.add (std::make_unique<APC> (juce::ParameterID { ParamIDs::gate, 1 }, "Noise Gate",
                                   juce::StringArray { "Off", "Normal", "Sensitive" }, 1));
     l.add (std::make_unique<APB> (juce::ParameterID { ParamIDs::monoIn, 1 }, "Mono In", false));
@@ -91,7 +95,8 @@ DriftStationProcessor::DriftStationProcessor()
     pRecord = apvts.getRawParameterValue (ParamIDs::record);
     pReverse = apvts.getRawParameterValue (ParamIDs::reverse);
     pErase = apvts.getRawParameterValue (ParamIDs::erase);
-    pHalf = apvts.getRawParameterValue (ParamIDs::halfSpeed);
+    pTempo = apvts.getRawParameterValue (ParamIDs::tempo);
+    pTempoRange = apvts.getRawParameterValue (ParamIDs::tempoRange);
     pGate = apvts.getRawParameterValue (ParamIDs::gate);
     pMono = apvts.getRawParameterValue (ParamIDs::monoIn);
 }
@@ -148,7 +153,7 @@ void DriftStationProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
     p.record = (int) pRecord->load();
     p.reverse = pReverse->load() > 0.5f;
     p.erase = pErase->load() > 0.5f;
-    p.halfSpeed = pHalf->load() > 0.5f;
+    p.speed = 1.0f + 0.01f * tempoPercent (pTempo->load(), (int) pTempoRange->load());
     engine.setParams (p);
 
     auto* L = buffer.getWritePointer (0);

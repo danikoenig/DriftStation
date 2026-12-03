@@ -16,6 +16,8 @@ DriftPanel::DriftPanel (DriftStationProcessor& p)
       lpfSwitch (*p.apvts.getParameter (ParamIDs::lpf), { "OFF", "1.5k", "4k", "9k" }, accent),
       recSwitch (*p.apvts.getParameter (ParamIDs::record), { "OFF", "GRP 1", "GRP 2", "ALL" }, rec),
       gateSwitch (*p.apvts.getParameter (ParamIDs::gate), { "OFF", "NORMAL", "SENS" }, textDim.brighter (0.4f)),
+      tempoFader (p.apvts),
+      tempoRangeSwitch (*p.apvts.getParameter (ParamIDs::tempoRange), { "8", "16", "TAPE" }, warn, false),
       eraseButton (*p.apvts.getParameter (ParamIDs::erase), "ERASE", warn)
 {
     setLookAndFeel (&lnf);
@@ -57,6 +59,13 @@ DriftPanel::DriftPanel (DriftStationProcessor& p)
                              "Turn it back to lower the threshold: the limiter works harder and the output gets denser. "
                              "The ring lights up red with the gain reduction.");
 
+    addAndMakeVisible (tempoFader);
+    addAndMakeVisible (tempoRangeSwitch);
+    tempoFader.setTooltip ("Varispeed like the pitch fader of an SL-1200: the memory plays slower (up) or faster (down) and the pitch follows, "
+                           "like tape. Centre = original speed (green light). Double-click resets. Delays only.\n"
+                           "Trick: slow down, record, go back to 0: what you recorded now sounds higher and faster.");
+    tempoRangeSwitch.setTooltip ("Fader range: 8 % or 16 % like a turntable, TAPE = from one octave down (-50 %) to one octave up (+100 %).");
+
     for (auto* sw : { &hpfSwitch, &lpfSwitch, &recSwitch, &gateSwitch })
         addAndMakeVisible (*sw);
     hpfSwitch.setTooltip ("High-pass filter in the loop (Hz). Higher = thinner with every repeat.");
@@ -66,8 +75,6 @@ DriftPanel::DriftPanel (DriftStationProcessor& p)
     gateSwitch.setTooltip ("Noise gate on the input, keeps long recordings clean. SENS = 20 dB lower threshold.");
 
     setupToggle (reverseButton, "REVERSE", accent2, ParamIDs::reverse, reverseAtt, "Play the memory backwards.");
-    setupToggle (halfButton, "HALF SPEED", accent, ParamIDs::halfSpeed, halfAtt,
-                 "Delays only: the memory plays at half speed, one octave down.");
     setupToggle (monoButton, "MONO IN", textDim.brighter (0.4f), ParamIDs::monoIn, monoAtt,
                  "Sum the left and right input and send it to both groups.");
 
@@ -112,7 +119,7 @@ void DriftPanel::timerCallback()
         k->slider.setAlpha (reverb ? 0.35f : 1.0f);
         k->label.setAlpha (reverb ? 0.35f : 1.0f);
     }
-    halfButton.setAlpha (delays ? 1.0f : 0.35f);
+    tempoFader.setDimmed (! delays);
 
     // Limiter-Licht: 0..12 dB Gain Reduction -> 0..1
     const float gr = juce::jlimit (0.0f, 1.0f, processor.limiterGr.load() / 12.0f);
@@ -148,7 +155,7 @@ void DriftPanel::paint (juce::Graphics& g)
                 header.getX() + 34, header.getY() + 24, 220, 14, juce::Justification::centredLeft);
 
     // Karten
-    for (auto r : { knobCard, bottomCard })
+    for (auto r : { knobCard, bottomCard, tempoCard })
     {
         g.setColour (card);
         g.fillRoundedRectangle (r.toFloat(), 10.0f);
@@ -178,8 +185,16 @@ void DriftPanel::resized()
     algoSelector.setBounds (main.removeFromLeft (250));
     main.removeFromLeft (gap);
     memoryView.setBounds (main.removeFromLeft (mainH));
+    main.removeFromLeft (4);                 // Fader direkt neben der Scheibe, wie am Plattenspieler
+    tempoCard = main.removeFromLeft (84);
     main.removeFromLeft (gap);
     knobCard = main;
+    {
+        auto tc = tempoCard.reduced (6, 10);
+        tempoRangeSwitch.setBounds (tc.removeFromBottom (28));
+        tc.removeFromBottom (6);
+        tempoFader.setBounds (tc);
+    }
 
     auto kc = knobCard.reduced (10, 12);
     const int rowH = kc.getHeight() / 2;
@@ -208,8 +223,6 @@ void DriftPanel::resized()
     auto row2 = bc.removeFromTop (36);
     const int bw = 116;
     reverseButton.setBounds (row2.removeFromLeft (bw));
-    row2.removeFromLeft (10);
-    halfButton.setBounds (row2.removeFromLeft (bw));
     row2.removeFromLeft (10);
     eraseButton.setBounds (row2.removeFromLeft (bw));
     row2.removeFromLeft (10);
@@ -243,7 +256,7 @@ void DriftStationEditor::paint (juce::Graphics& g)
 
 void DriftStationEditor::resized()
 {
-    frameOverlay.attach (*this, 904.0f);
+    frameOverlay.attach (*this, (float) W);
     const float s = (float) getWidth() / (float) W;
     panel.setBounds (0, 0, W, H);
     panel.setTransform (juce::AffineTransform::scale (s));

@@ -18,6 +18,7 @@ int main (int argc, char** argv)
     auto setP = [&] (const juce::String& id, float v) { auto* p = proc.apvts.getParameter (id); p->setValueNotifyingHost (p->convertTo0to1 (v)); };
     setP (ParamIDs::transpose, -12.0f);
     setP (ParamIDs::limit, -16.0f);
+    if (auto* e = std::getenv ("DS_TEMPO")) { setP (ParamIDs::tempoRange, 2.0f); setP (ParamIDs::tempo, (float) std::atof (e)); }
     juce::AudioBuffer<float> buf (2, 512);
     juce::MidiBuffer midi;
     double t = 0.0;
@@ -32,7 +33,7 @@ int main (int argc, char** argv)
     }
     std::unique_ptr<juce::AudioProcessorEditor> ed (proc.createEditor());
     ed->setVisible (true);
-    if (argc > 3) { const float sc = (float) std::atof (argv[3]); ed->setSize ((int) (904 * sc), (int) (516 * sc)); }
+    if (argc > 3) { const float sc = (float) std::atof (argv[3]); ed->setSize ((int) (1000 * sc), (int) (516 * sc)); }
     for (int i = 0; i < 6; ++i) if (auto* de = dynamic_cast<DriftStationEditor*> (ed.get())) de->pollNow();
     auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, argc > 3 ? 1.0f : 2.0f);
     juce::File out (argc > 1 ? argv[1] : "screenshot.png");

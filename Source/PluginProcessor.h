@@ -22,9 +22,21 @@ namespace ParamIDs
     inline const juce::String record    { "record" };
     inline const juce::String reverse   { "reverse" };
     inline const juce::String erase     { "erase" };
-    inline const juce::String halfSpeed { "halfspeed" };
+    inline const juce::String tempo     { "tempo" };
+    inline const juce::String tempoRange { "temporange" };
     inline const juce::String gate      { "gate" };
     inline const juce::String monoIn    { "monoin" };
+}
+
+// Varispeed: Fader -1..+1 und Bereich (0 = +/-8 %, 1 = +/-16 %, 2 = TAPE) ergeben das Tempo-Verhaeltnis.
+// Wie am Technics SL-1200: Fader nach oben = langsamer (minus), nach unten = schneller (plus).
+// TAPE: bis -50 % (eine Oktave tiefer) und +100 % (eine Oktave hoeher).
+inline float tempoPercent (float fader, int range)
+{
+    if (std::abs (fader) < 0.012f) return 0.0f;   // Raste in der Mitte
+    const float up = range == 0 ? 8.0f : (range == 1 ? 16.0f : 100.0f);
+    const float down = range == 0 ? 8.0f : (range == 1 ? 16.0f : 50.0f);
+    return fader > 0.0f ? fader * up : fader * down;
 }
 
 class DriftStationProcessor : public juce::AudioProcessor
@@ -89,7 +101,7 @@ private:
     std::atomic<float>* pMix = nullptr; std::atomic<float>* pLimit = nullptr;
     std::atomic<float>* pHpf = nullptr; std::atomic<float>* pLpf = nullptr;
     std::atomic<float>* pRecord = nullptr; std::atomic<float>* pReverse = nullptr;
-    std::atomic<float>* pErase = nullptr; std::atomic<float>* pHalf = nullptr;
+    std::atomic<float>* pErase = nullptr; std::atomic<float>* pTempo = nullptr; std::atomic<float>* pTempoRange = nullptr;
     std::atomic<float>* pGate = nullptr; std::atomic<float>* pMono = nullptr;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DriftStationProcessor)

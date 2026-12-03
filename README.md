@@ -41,7 +41,8 @@ All algorithms share one memory. When you switch, the content is kept and proces
 - **Mix** (far right): input vs. memory, centre = equal. Turn it to the centre to play live over your drone
 - **HPF / LPF**: filters in the loop, 3 settings each
 - **Record**: Off / Group 1 (left input) / Group 2 (right input) / All
-- **Reverse**, **Half Speed** (delays), **Erase** (hold), **Clear All**
+- **Tempo** (fader next to the disc): varispeed like the pitch fader of an SL-1200, delays only. Up = slower and lower, down = faster and higher, pitch follows like tape. Centre = original speed (the bar lights up), double-click resets. Range switch: 8 %, 16 % or TAPE (-50 % to +100 %). Tape trick: slow down, record, go back to 0, the recording now sounds higher and faster
+- **Reverse**, **Erase** (hold), **Clear All**
 - **Gate** (input noise gate), **Mono In**
 
 ## Install

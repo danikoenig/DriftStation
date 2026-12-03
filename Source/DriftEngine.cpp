@@ -393,7 +393,7 @@ namespace drift
         const float kSlow   = onePole (0.08, sr);
         const float kRec    = onePole (0.02, sr);
         const float kErase  = cur.erase ? onePole (0.35, sr) : onePole (0.03, sr);
-        const float kSpeed  = onePole (0.35, sr);
+        const float kSpeed  = onePole (0.15, sr);
         const float kAttIn  = onePole (0.002, sr), kRelIn = onePole (0.15, sr);
         const float kAttC   = onePole (0.02, sr),  kRelC  = onePole (0.4, sr);
         const float kGain   = onePole (0.01, sr);
@@ -403,7 +403,7 @@ namespace drift
         const float rec2T = (cur.record == 2 || cur.record == 3) ? 1.0f : 0.0f;
         const float supAmt = std::max (0.0f, -cur.supcom);
         const float comAmt = std::max (0.0f, cur.supcom);
-        const double speedT = (cur.halfSpeed && (algo == twoDelays || algo == fourDelays)) ? 0.5 : 1.0;
+        const double speedT = (algo == twoDelays || algo == fourDelays) ? (double) std::clamp (cur.speed, 0.25f, 2.0f) : 1.0;
 
         float wetNorm = 1.0f;
         if (algo == fourDelays) wetNorm = 0.8f;
@@ -482,7 +482,7 @@ namespace drift
                 // Bei halber Geschwindigkeit wird seltener geschrieben: vorher tiefpassen (Aliasing)
                 const float aaMix = algo == giantReverb ? 0.0f : (float) std::clamp ((1.0 - speedMag) * 20.0, 0.0, 1.0);
                 if ((s & 31) == 0)
-                    for (int i = 0; i < numLines; ++i) aa[(size_t) i].set ((float) (0.42 * sr * speedMag), (float) sr);
+                    for (int i = 0; i < numLines; ++i) aa[(size_t) i].set ((float) (0.42 * sr * std::min (1.0, speedMag)), (float) sr);
                 float r[maxLines], m[maxLines];
                 for (int i = 0; i < numLines; ++i)
                     r[i] = heads[(size_t) i].read (P, spd);

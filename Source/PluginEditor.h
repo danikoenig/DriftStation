@@ -7,11 +7,11 @@
 #include "Knob.h"
 #include "Widgets.h"
 
-// Die eigentliche Oberflaeche in fester Groesse (904 x 516). Der Editor skaliert sie.
+// Die eigentliche Oberflaeche in fester Groesse (1000 x 516). Der Editor skaliert sie.
 class DriftPanel : public juce::Component, private juce::Timer
 {
 public:
-    static constexpr int baseW = 904, baseH = 516;
+    static constexpr int baseW = 1000, baseH = 516;
     explicit DriftPanel (DriftStationProcessor&);
     ~DriftPanel() override;
 
@@ -35,12 +35,14 @@ private:
     Knob kIn, kBlur, kDrift, kTranspose, kSupcom, kFb, kMix, kLimit;
 
     SegmentSwitch hpfSwitch, lpfSwitch, recSwitch, gateSwitch;
-    juce::ToggleButton reverseButton, halfButton, monoButton;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> reverseAtt, halfAtt, monoAtt;
+    juce::ToggleButton reverseButton, monoButton;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> reverseAtt, monoAtt;
+    TempoFader tempoFader;
+    SegmentSwitch tempoRangeSwitch;
     MomentaryButton eraseButton;
     ActionButton clearButton { "CLEAR ALL", DriftColours::clip };
 
-    juce::Rectangle<int> knobCard, bottomCard;
+    juce::Rectangle<int> knobCard, bottomCard, tempoCard;
     juce::Rectangle<int> hpfLabel, lpfLabel, recLabel, gateLabel;
 
     juce::TooltipWindow tooltips { this, 600 };

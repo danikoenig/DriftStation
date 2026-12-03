@@ -16,10 +16,10 @@ namespace
 }
 
 //==============================================================================
-SegmentSwitch::SegmentSwitch (juce::RangedAudioParameter& p, juce::StringArray l, juce::Colour c)
+SegmentSwitch::SegmentSwitch (juce::RangedAudioParameter& p, juce::StringArray l, juce::Colour c, bool firstIsOff)
     : param (p),
       attachment (p, [this] (float v) { index = juce::roundToInt (v); repaint(); }),
-      labels (l), colour (c)
+      labels (l), colour (c), firstOff (firstIsOff)
 {
     attachment.sendInitialUpdate();
 }
@@ -40,10 +40,10 @@ void SegmentSwitch::paint (juce::Graphics& g)
         const bool on = i == index;
         if (on)
         {
-            g.setColour (i == 0 ? textDim.withAlpha (0.35f) : colour);
+            g.setColour (i == 0 && firstOff ? textDim.withAlpha (0.35f) : colour);
             g.fillRoundedRectangle (seg, 4.0f);
         }
-        g.setColour (on ? (i == 0 ? text : bgBottom) : textDim);
+        g.setColour (on ? (i == 0 && firstOff ? text : bgBottom) : textDim);
         g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
         g.drawFittedText (labels[i], seg.toNearestInt(), juce::Justification::centred, 1, 0.6f);
     }
@@ -319,4 +319,156 @@ void MemoryView::paint (juce::Graphics& g)
     g.setColour (recording ? rec : textDim.withAlpha (0.5f));
     g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
     g.drawText (recording ? "REC" : "PLAY", mid.withTrimmedTop (mid.getHeight() * 0.72f).withHeight (12.0f), juce::Justification::centred);
+}
+
+
+//==============================================================================
+TempoFader::TempoFader (juce::AudioProcessorValueTreeState& apvts)
+    : tempo (*apvts.getParameter (ParamIDs::tempo)), range (*apvts.getParameter (ParamIDs::tempoRange))
+{
+    algoParam = apvts.getRawParameterValue (ParamIDs::algo);
+    value = tempo.convertFrom0to1 (tempo.getValue());
+    rangeIdx = (int) range.convertFrom0to1 (range.getValue());
+    startTimerHz (30);
+}
+
+juce::Rectangle<float> TempoFader::slot() const
+{
+    auto b = getLocalBounds().toFloat();
+    b.removeFromTop (58.0f);      // Titel und Anzeige
+    b.removeFromBottom (6.0f);
+    return b.withSizeKeepingCentre (8.0f, b.getHeight() - 24.0f);
+}
+
+float TempoFader::valueFromY (float y) const
+{
+    const auto s = slot();
+    const float t = juce::jlimit (-1.0f, 1.0f, (y - s.getCentreY()) / (s.getHeight() * 0.5f));
+    return std::abs (t) < 0.03f ? 0.0f : t;   // Raste
+}
+
+void TempoFader::setValue (float v)
+{
+    v = juce::jlimit (-1.0f, 1.0f, v);
+    tempo.setValueNotifyingHost (tempo.convertTo0to1 (v));
+    value = v;
+    repaint();
+}
+
+void TempoFader::timerCallback()
+{
+    const float v = tempo.convertFrom0to1 (tempo.getValue());
+    const int r = (int) range.convertFrom0to1 (range.getValue());
+    if (std::abs (v - value) > 1.0e-4f || r != rangeIdx)
+    {
+        value = v; rangeIdx = r; repaint();
+    }
+}
+
+void TempoFader::mouseDown (const juce::MouseEvent& e)
+{
+    dragging = true;
+    tempo.beginChangeGesture();
+    setValue (valueFromY (e.position.y));
+}
+
+void TempoFader::mouseDrag (const juce::MouseEvent& e)
+{
+    if (dragging) setValue (valueFromY (e.position.y));
+}
+
+void TempoFader::mouseUp (const juce::MouseEvent&)
+{
+    if (dragging) { dragging = false; tempo.endChangeGesture(); }
+}
+
+void TempoFader::mouseDoubleClick (const juce::MouseEvent&)
+{
+    tempo.beginChangeGesture();
+    setValue (0.0f);
+    tempo.endChangeGesture();
+}
+
+void TempoFader::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w)
+{
+    // Rad nach oben = Fader nach oben = langsamer
+    tempo.beginChangeGesture();
+    float v = value - w.deltaY * 0.25f;
+    if (std::abs (v) < 0.03f && std::abs (value) >= 0.03f) v = 0.0f;   // an der Raste anhalten
+    setValue (v);
+    tempo.endChangeGesture();
+}
+
+void TempoFader::paint (juce::Graphics& g)
+{
+    using namespace DriftColours;
+    const float a = dimmed ? 0.4f : 1.0f;
+    const float pct = tempoPercent (value, rangeIdx);
+    const double ratio = 1.0 + 0.01 * (double) pct;
+    const double st = 12.0 * std::log2 (ratio);
+    const bool zero = pct == 0.0f;
+    const juce::Colour lit = DriftColours::algo ((int) algoParam->load());   // wie der Schweif der Delay-Anzeige
+    const auto b = getLocalBounds().toFloat();
+
+    g.setColour (textDim.withMultipliedAlpha (a));
+    g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+    g.drawText ("TEMPO", b.withHeight (16.0f), juce::Justification::centred);
+
+    g.setColour ((zero ? lit : warn).withMultipliedAlpha (a));
+    g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
+    g.drawText (zero ? juce::String ("0.0 %") : juce::String (pct > 0 ? "+" : "") + juce::String (pct, 1) + " %",
+                b.withTrimmedTop (18.0f).withHeight (18.0f), juce::Justification::centred);
+    g.setColour (textDim.withMultipliedAlpha (a));
+    g.setFont (juce::FontOptions (10.0f));
+    g.drawText (zero ? juce::String ("0 st") : juce::String (st > 0 ? "+" : "") + juce::String (st, 1) + " st",
+                b.withTrimmedTop (36.0f).withHeight (14.0f), juce::Justification::centred);
+
+    const auto s = slot();
+    const float cx = s.getCentreX(), cy = s.getCentreY(), half = s.getHeight() * 0.5f;
+
+    // Skala: oben Minus, unten Plus
+    const float up = rangeIdx == 0 ? 8.0f : (rangeIdx == 1 ? 16.0f : 100.0f);
+    const float down = rangeIdx == 0 ? 8.0f : (rangeIdx == 1 ? 16.0f : 50.0f);
+    g.setFont (juce::FontOptions (8.5f));
+    for (int i = -4; i <= 4; ++i)
+    {
+        const float y = cy + half * (float) i / 4.0f;
+        const bool major = i % 2 == 0;
+        g.setColour ((i == 0 ? text : textDim).withMultipliedAlpha (a * (major ? 0.9f : 0.5f)));
+        const float len = i == 0 ? 11.0f : (major ? 8.0f : 5.0f);
+        g.drawLine (cx - 9.0f - len, y, cx - 9.0f, y, i == 0 ? 1.6f : 1.0f);
+        g.drawLine (cx + 9.0f, y, cx + 9.0f + len, y, i == 0 ? 1.6f : 1.0f);
+        if (major && i != 0)
+        {
+            const float p = i < 0 ? -down * (float) -i / 4.0f : up * (float) i / 4.0f;
+            // i < 0 liegt oben = langsamer
+            g.setColour (textDim.withMultipliedAlpha (a));
+            g.drawText ((p > 0 ? juce::String ("+") : juce::String()) + juce::String (p, 0), juce::Rectangle<float> (b.getX(), y - 6.0f, 22.0f, 12.0f), juce::Justification::centredRight);
+        }
+    }
+
+    // Schlitz
+    g.setColour (inset.withMultipliedAlpha (a));
+    g.fillRoundedRectangle (s, 4.0f);
+    g.setColour (cardBorder);
+    g.drawRoundedRectangle (s.reduced (0.5f), 4.0f, 1.0f);
+    g.setColour (lit.withAlpha (a * (zero ? 0.9f : 0.25f)));
+    g.fillRect (juce::Rectangle<float> (cx - 3.0f, cy - 1.0f, 6.0f, 2.0f));
+
+    // Kappe
+    const float ky = cy + value * half;
+    const juce::Rectangle<float> cap (28.0f, 38.0f);
+    const auto c = cap.withCentre ({ cx, ky });
+    g.setColour (juce::Colours::black.withAlpha (0.45f * a));
+    g.fillRoundedRectangle (c.translated (0.0f, 2.0f), 4.0f);
+    g.setGradientFill (juce::ColourGradient (juce::Colour (0xff3a3d47).withMultipliedAlpha (a), c.getX(), c.getY(),
+                                             juce::Colour (0xff22242b).withMultipliedAlpha (a), c.getX(), c.getBottom(), false));
+    g.fillRoundedRectangle (c, 4.0f);
+    g.setColour (cardBorder.brighter (0.3f));
+    g.drawRoundedRectangle (c.reduced (0.5f), 4.0f, 1.0f);
+    g.setColour ((zero ? lit : text).withMultipliedAlpha (a));
+    g.fillRect (juce::Rectangle<float> (c.getX() + 4.0f, ky - 1.0f, c.getWidth() - 8.0f, 2.0f));
+    g.setColour (textDim.withAlpha (0.45f * a));
+    for (int i = -2; i <= 2; ++i)
+        if (i != 0) g.drawLine (c.getX() + 6.0f, ky + 5.0f * (float) i, c.getRight() - 6.0f, ky + 5.0f * (float) i, 1.0f);
 }
