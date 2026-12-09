@@ -59,7 +59,7 @@ int main (int argc, char** argv)
                 const char* only = std::getenv ("DS_TOGGLE");
                 const std::string tg = only ? only : "rhe";
                 q.reverse = tg.find ('r') != std::string::npos && (t > 8.0 && t < 11.0);
-                q.halfSpeed = tg.find ('h') != std::string::npos && (t > 12.0 && t < 15.0);
+                q.speed = (tg.find ('h') != std::string::npos && (t > 12.0 && t < 15.0)) ? 0.5f : 1.0f;
                 q.erase = tg.find ('e') != std::string::npos && (t > 17.0 && t < 18.0);
                 e.setParams (q);
 

@@ -1,3 +1,8 @@
+### New in v1.1.0
+- **Cleaner tape at any speed**: with the tempo fader away from 0, the tape path is now much cleaner. Reading and writing use cubic (Hermite) interpolation instead of linear and hold, so the mirror frequencies and the grit drop by 20 to 30 dB (for example at -8 %: 4 kHz from -17 to -49 dB)
+- At speed 0 (centre) nothing changes: the sound and the loop lengths are exactly as before
+- Test suite repaired and extended (new resampling test)
+
 ### New in v1.0.0
 - **Tempo fader** next to the disc, like the pitch fader of a Technics SL-1200: the delays play slower (up) or faster (down) and the pitch follows, like tape. Centre detent with a lit bar, double-click resets, mouse wheel for fine steps
 - **Range switch**: 8 %, 16 % or TAPE (-50 % to +100 %, one octave down or up)

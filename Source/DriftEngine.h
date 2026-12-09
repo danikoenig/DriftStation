@@ -56,38 +56,63 @@ namespace drift
         int offset = 0, length = 1;
         double pos = 0.0;
 
+        float h0 = 0.0f, h1 = 0.0f, h2 = 0.0f;   // die letzten drei Eingangswerte (fuer die Hermite-Interpolation beim Schreiben)
+
+        static inline float hermite (float xm1, float x0, float x1, float x2, float t)
+        {
+            const float c1 = 0.5f * (x1 - xm1), c2 = xm1 - 2.5f * x0 + 2.0f * x1 - 0.5f * x2, c3 = 0.5f * (x2 - xm1) + 1.5f * (x0 - x1);
+            return ((c3 * t + c2) * t + c1) * t + x0;
+        }
+
+        // 4-Punkt-Hermite statt linear: weniger Hoehenverlust und Spiegelfrequenzen, sobald die Lesepositionen zwischen den Samples liegen.
+        // Wichtig: alle vier Stuetzstellen liegen vor dem Kopf (alter Inhalt). Die Zelle direkt hinter dem Kopf wurde
+        // gerade neu beschrieben, sie darf nicht gelesen werden (sonst laeuft der Eingang ohne Verzoegerung in die Rueckkopplung).
+        // Die Schleife wird dadurch um ein Sample kuerzer, das ist hoerbar egal.
         inline float read (const float* pool, double speed) const
         {
+            const float* b = pool + offset;
+            auto fwd = [this] (int i) { return i >= length ? i - length : i; };
+            auto bwd = [this] (int i) { return i < 0 ? i + length : i; };
             if (speed >= 0.0)
             {
                 const int i0 = (int) pos;
                 const float f = (float) (pos - (double) i0);
-                const int i1 = (i0 + 1 >= length) ? 0 : i0 + 1;
-                return pool[offset + i0] * (1.0f - f) + pool[offset + i1] * f;
+                return hermite (b[i0], b[fwd (i0 + 1)], b[fwd (i0 + 2)], b[fwd (i0 + 3)], f);
             }
             int c = (int) std::ceil (pos);
             const float f = (float) ((double) c - pos);
             if (c >= length) c -= length;
-            const int cm = (c - 1 < 0) ? length - 1 : c - 1;
-            return pool[offset + c] * (1.0f - f) + pool[offset + cm] * f;
+            return hermite (b[c], b[bwd (c - 1)], b[bwd (c - 2)], b[bwd (c - 3)], f);
         }
 
-        // Kopf bewegen und die ueberfahrenen Stellen mit v beschreiben
+        // Kopf bewegen und die ueberfahrenen Stellen beschreiben. Der Eingang wird per Hermite zwischen den Eingangswerten
+        // interpoliert (statt den neuen Wert zu halten): kein Treppeneffekt bei Speed > 1, bei Speed < 1 ein sauberer Wert
+        // zum Zeitpunkt der Zellgrenze. Das Schreiben hinkt dafuer einen Eingangswert hinterher, das gleicht die um ein Sample
+        // vorgezogene Leseposition wieder aus: bei Speed 1 bleibt die Schleifenlaenge exakt wie vorher.
         inline void advanceWrite (float* pool, double speed, float v)
         {
             const double np = pos + speed;
             if (speed >= 0.0)
             {
                 const long a = (long) std::floor (pos), b = (long) std::floor (np);
+                const double span = np - pos;
                 for (long i = a; i < b; ++i)
-                    pool[offset + wrap (i)] = v;
+                {
+                    const double t = span > 0.0 ? std::min (1.0, std::max (0.0, ((double) i + 1.0 - pos) / span)) : 1.0;
+                    pool[offset + wrap (i)] = hermite (h0, h1, h2, v, (float) t);
+                }
             }
             else
             {
                 const long a = (long) std::ceil (pos), b = (long) std::ceil (np);
+                const double span = pos - np;
                 for (long i = a; i > b; --i)
-                    pool[offset + wrap (i)] = v;
+                {
+                    const double t = span > 0.0 ? std::min (1.0, std::max (0.0, (pos - ((double) i - 1.0)) / span)) : 1.0;
+                    pool[offset + wrap (i)] = hermite (h0, h1, h2, v, (float) t);
+                }
             }
+            h0 = h1; h1 = h2; h2 = v;
             pos = np;
             while (pos >= (double) length) pos -= (double) length;
             while (pos < 0.0) pos += (double) length;
