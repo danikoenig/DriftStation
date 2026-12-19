@@ -1,3 +1,6 @@
+### New in v1.5.2
+- **Limiter true peak:** the output limiter ceiling is now -1.5 dBFS (was -1.0). With very hot input on drum loops the true peak used to reach +0.05 dBTP between the samples; now it stays below -0.4 dBTP
+
 ### New in v1.5.1
 - **Fix:** NaN or Inf at the input no longer poisons the plug-in permanently (it was silent until a restart or Erase). Such samples are now treated as silence
 

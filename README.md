@@ -37,7 +37,7 @@ All algorithms share one memory. When you switch, the content is kept and proces
 - **Transpose**: transposes the memory output in semitones. Centre = 0, left down to -24, right up to +12
 - **Sup | Com**: left = suppressor (new sounds push out the recorded ones), right = compressor
 - **Feedback**: 0 to 1.25, white tick = 1.0. A soft tape-style limiter prevents hard clipping
-- **Limiter**: output limiter with auto gain, ceiling -1 dBFS. Fully open = only catches peaks. Turn it back to lower the threshold, the ring lights up red with the gain reduction
+- **Limiter**: output limiter with auto gain, ceiling -1.5 dBFS. Fully open = only catches peaks. Turn it back to lower the threshold, the ring lights up red with the gain reduction
 - **Mix** (far right): input vs. memory, centre = equal. Turn it to the centre to play live over your drone
 - **HPF / LPF**: filters in the loop, 3 settings each
 - **Record**: Off / Group 1 (left input) / Group 2 (right input) / All

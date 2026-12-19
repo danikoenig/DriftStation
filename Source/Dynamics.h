@@ -135,7 +135,7 @@ namespace drift
     // die Decke liegt fest bei -1 dBFS. Ganz offen (0 dB) greift er nur ueber -1 dBFS.
     struct OutputLimiter
     {
-        float ceiling = dbToGain (-1.0f);
+        float ceiling = dbToGain (-1.5f);   // Sample-Peak -1,5 dBFS: True Peak bleibt auch bei Beats-Loops unter 0 dBTP
         int la = 64;                       // Lookahead in Samples
         std::vector<float> dl, dr, req, hold;
         std::vector<int> dqIdx; std::vector<float> dqVal;

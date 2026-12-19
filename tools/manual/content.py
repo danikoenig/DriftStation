@@ -47,7 +47,7 @@ CONTENT = {
     ("HPF / LPF", "Filters inside the loop, 3 settings each."),
   ]),
   ("#e0a800", "OUTPUT", [
-    ("LIMITER", "Output limiter with auto gain, ceiling -1 dBFS. Fully open only catches peaks. Turn it back to lower the threshold, the ring lights red with the gain reduction."),
+    ("LIMITER", "Output limiter with auto gain, ceiling -1.5 dBFS. Fully open only catches peaks. Turn it back to lower the threshold, the ring lights red with the gain reduction."),
     ("MIX (far right)", "Input versus memory, centre = equal. Turn to the centre to play live over your drone."),
     ("Stereo sway", "The memory output moves slowly between left and right (periods of 83 s and 131 s), like the hardware."),
   ]),
@@ -112,7 +112,7 @@ CONTENT = {
     ("HPF / LPF", "Filter in der Schleife, je 3 Einstellungen."),
   ]),
   ("#e0a800", "AUSGANG", [
-    ("LIMITER", "Ausgangs-Limiter mit Auto-Gain, Ceiling -1 dBFS. Ganz offen fängt er nur Spitzen. Zurückdrehen senkt den Threshold, der Ring leuchtet rot mit der Gain Reduction."),
+    ("LIMITER", "Ausgangs-Limiter mit Auto-Gain, Ceiling -1,5 dBFS. Ganz offen fängt er nur Spitzen. Zurückdrehen senkt den Threshold, der Ring leuchtet rot mit der Gain Reduction."),
     ("MIX (ganz rechts)", "Eingang gegen Speicher, Mitte = gleich. Auf die Mitte drehen, um live über deinen Drone zu spielen."),
     ("Stereo-Sway", "Der Speicher-Ausgang wandert langsam zwischen links und rechts (Perioden von 83 s und 131 s), wie bei der Hardware."),
   ]),
