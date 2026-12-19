@@ -185,6 +185,8 @@ void DriftStationProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
     {
         trimSm += (trimT - trimSm) * kSm;
         float l = L[s], r = R[s];
+        if (! std::isfinite (l)) l = 0.0f;   // NaN/Inf wuerde den Speicher (Pool) und die Rueckkopplung dauerhaft vergiften
+        if (! std::isfinite (r)) r = 0.0f;
         if (mono) { const float m = 0.5f * (l + r); l = r = m; }
         const float a = std::max (std::abs (l), std::abs (r));   // Gate entscheidet vor dem Autogain
         autoGain.process (l, r, trimSm);

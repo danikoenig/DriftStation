@@ -1,3 +1,6 @@
+### New in v1.5.1
+- **Fix:** NaN or Inf at the input no longer poisons the plug-in permanently (it was silent until a restart or Erase). Such samples are now treated as silence
+
 ### New in v1.5.0
 - **Themes**: three-line button top right with Init, Light Gray, Dark and Colorblind, like the other plugins. Init is the original look. The theme is saved with the project
 - Colorblind uses the Okabe-Ito colours, so the four algorithms, record and the limiter light stay apart for every kind of colour blindness
