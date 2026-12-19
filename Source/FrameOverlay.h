@@ -1,7 +1,8 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "Colours.h"
 
-// Fester Rahmen, derselbe bei allen Plugins von Dani Koenig: 4 px dick (bei Grundgroesse), orange.
+// Fester Rahmen, derselbe bei allen Plugins von Dani Koenig: 4 px dick (bei Grundgroesse), Farbe aus dem Theme (Init: orange).
 // Oben eckig (Titelleiste des Hosts), unten mit dem Eckenradius der macOS-Fenster gerundet,
 // damit der Rahmen die Fensterecken nahtlos nachzeichnet. Liegt als oberstes Kind ueber dem Editor.
 class FrameOverlay : public juce::Component
@@ -29,7 +30,7 @@ public:
         ring.addRoundedRectangle (full.getX() + fw, full.getY() + fw, full.getWidth() - 2 * fw, full.getHeight() - 2 * fw,
                                   juce::jmax (2.0f, cr - fw), juce::jmax (2.0f, cr - fw), false, false, true, true);
         ring.setUsingNonZeroWinding (false);
-        g.setColour (juce::Colour (0xffff7a2f));
+        g.setColour (DriftColours::frame);
         g.fillPath (ring);
     }
 

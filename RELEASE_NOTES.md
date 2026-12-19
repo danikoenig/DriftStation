@@ -1,3 +1,8 @@
+### New in v1.5.0
+- **Themes**: three-line button top right with Init, Light Gray, Dark and Colorblind, like the other plugins. Init is the original look. The theme is saved with the project
+- Colorblind uses the Okabe-Ito colours, so the four algorithms, record and the limiter light stay apart for every kind of colour blindness
+- Manuals (EN and DE) updated
+
 ### New in v1.1.0
 - **Cleaner tape at any speed**: with the tempo fader away from 0, the tape path is now much cleaner. Reading and writing use cubic (Hermite) interpolation instead of linear and hold, so the mirror frequencies and the grit drop by 20 to 30 dB (for example at -8 %: 4 kHz from -17 to -49 dB)
 - At speed 0 (centre) nothing changes: the sound and the loop lengths are exactly as before

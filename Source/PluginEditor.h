@@ -21,6 +21,9 @@ public:
 
 private:
     void timerCallback() override;
+    void applyTheme (int index);
+    void refreshColours();
+    void showMenu();
     void setupToggle (juce::ToggleButton& b, const juce::String& text, juce::Colour c,
                       const juce::String& paramID, std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>& att,
                       const juce::String& tip);
@@ -41,6 +44,8 @@ private:
     SegmentSwitch tempoRangeSwitch;
     MomentaryButton eraseButton;
     ActionButton clearButton { "CLEAR ALL", DriftColours::clip };
+    MenuButton menuButton;
+    int themeIdx = -1;
 
     juce::Rectangle<int> knobCard, bottomCard, tempoCard;
     juce::Rectangle<int> hpfLabel, lpfLabel, recLabel, gateLabel;

@@ -2,12 +2,14 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_audio_basics/juce_audio_basics.h>
+#include "Colours.h"
 
 // Look & Feel wie One Shooter (Knobs, Pills, Segment-Schalter, Scrollbars)
 class DriftLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
     DriftLookAndFeel();
+    void applyTheme();
     void drawRotarySlider (juce::Graphics&, int x, int y, int w, int h, float pos,
                            float startAngle, float endAngle, juce::Slider&) override;
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool, bool) override;
@@ -19,7 +21,7 @@ public:
     void drawLinearSlider (juce::Graphics&, int x, int y, int w, int h, float pos, float minPos, float maxPos,
                            juce::Slider::SliderStyle, juce::Slider&) override;
     void drawComboBox (juce::Graphics&, int w, int h, bool down, int bx, int by, int bw, int bh, juce::ComboBox&) override;
-    juce::Font getComboBoxFont (juce::ComboBox&) override { return juce::FontOptions (12.0f, juce::Font::bold); }
+    juce::Font getComboBoxFont (juce::ComboBox&) override { return DriftColours::fontOpts (12.0f, juce::Font::bold); }
     void positionComboBoxText (juce::ComboBox&, juce::Label&) override;
 };
 

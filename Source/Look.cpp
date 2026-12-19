@@ -9,6 +9,12 @@ using namespace DriftColours;
 // LookAndFeel
 DriftLookAndFeel::DriftLookAndFeel()
 {
+    applyTheme();
+}
+
+// Farb-IDs aus dem aktiven Theme (nach einem Theme-Wechsel neu aufrufen)
+void DriftLookAndFeel::applyTheme()
+{
     setColour (juce::Slider::textBoxTextColourId, text);
     setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
     setColour (juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
@@ -23,6 +29,10 @@ DriftLookAndFeel::DriftLookAndFeel()
     setColour (juce::PopupMenu::highlightedBackgroundColourId, cardBorder.brighter (0.2f));
     setColour (juce::PopupMenu::highlightedTextColourId, text);
     setColour (juce::ComboBox::textColourId, text);
+    setColour (juce::PopupMenu::headerTextColourId, textDim);
+    setColour (juce::TooltipWindow::backgroundColourId, card);
+    setColour (juce::TooltipWindow::textColourId, text);
+    setColour (juce::TooltipWindow::outlineColourId, cardBorder);
 }
 
 void DriftLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, float pos,
@@ -103,7 +113,7 @@ void DriftLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w,
 juce::Label* DriftLookAndFeel::createSliderTextBox (juce::Slider& s)
 {
     auto* l = LookAndFeel_V4::createSliderTextBox (s);
-    l->setFont (juce::FontOptions (11.5f));
+    l->setFont (DriftColours::fontOpts (11.5f));
     l->setColour (juce::Label::textColourId, text.withAlpha (0.9f));
     l->setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);
     l->setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
@@ -170,9 +180,9 @@ void DriftLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& 
         auto right = left.withX (r.getCentreX() + 2.0f);
         g.setColour (col.withAlpha (0.9f));
         g.fillRoundedRectangle (on ? right : left, 4.0f);
-        g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+        g.setFont (DriftColours::fontOpts (11.0f, juce::Font::bold));
         g.setColour (on ? textDim : bgBottom);
-        g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
+        g.setFont (DriftColours::fontOpts (10.0f, juce::Font::bold));
         g.drawFittedText (b.getProperties().getWithDefault ("left", "SOFT").toString(), left.toNearestInt(), juce::Justification::centred, 1, 0.7f);
         g.setColour (on ? bgBottom : textDim);
         g.drawFittedText (b.getProperties().getWithDefault ("right", "HARD").toString(), right.toNearestInt(), juce::Justification::centred, 1, 0.7f);
@@ -212,7 +222,7 @@ void DriftLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& 
             g.fillRect (kb.getX() + (float) i * kw - kw * 0.3f, kb.getY(), kw * 0.6f, kb.getHeight() * 0.6f);
 
         g.setColour (on ? text : textDim);
-        g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+        g.setFont (DriftColours::fontOpts (10.5f, juce::Font::bold));
         g.drawText (on ? "CHROMATIC" : "ONE KEY", r.withTrimmedLeft (36.0f), juce::Justification::centredLeft);
         return;
     }
@@ -228,7 +238,7 @@ void DriftLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& 
         g.setColour (on ? col : textDim.withAlpha (0.5f));
         g.fillEllipse (dot);
         g.setColour (on ? text : textDim);
-        g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+        g.setFont (DriftColours::fontOpts (10.5f, juce::Font::bold));
         g.drawFittedText (b.getButtonText(), r.withTrimmedLeft (22.0f).withTrimmedRight (6.0f).toNearestInt(), juce::Justification::centred, 1, 0.7f);
         return;
     }
@@ -242,7 +252,7 @@ void DriftLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& 
     g.setColour (on ? col : textDim.withAlpha (0.5f));
     g.fillEllipse (dot);
     g.setColour (on ? text : textDim);
-    g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (11.0f, juce::Font::bold));
     g.drawText (on ? "ON" : "OFF", r.withTrimmedLeft (22.0f), juce::Justification::centred);
 }
 
@@ -260,7 +270,7 @@ void Meter::paint (juce::Graphics& g)
 {
     auto r = getLocalBounds().toFloat();
     g.setColour (textDim);
-    g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (9.5f, juce::Font::bold));
     g.drawText (isReduction ? "GR" : "OUT", r.withHeight (12.0f).expanded (10.0f, 0.0f), juce::Justification::centred);
     auto bar = r.withTrimmedTop (16.0f).withTrimmedBottom (16.0f);
     g.setColour (inset);
@@ -293,7 +303,7 @@ void Meter::paint (juce::Graphics& g)
     }
 
     g.setColour (textDim);
-    g.setFont (juce::FontOptions (10.0f));
+    g.setFont (DriftColours::fontOpts (10.0f));
     g.drawText (label, r.withTop (r.getBottom() - 14.0f).expanded (12.0f, 0.0f), juce::Justification::centred);
 }
 
@@ -308,7 +318,7 @@ void DriftLookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& b, b
     if (! b.isEnabled())
         c = c.withAlpha (0.35f);
     g.setColour (c);
-    g.setFont (juce::FontOptions ((float) juce::jmin (13, b.getHeight() - 8), juce::Font::bold));
+    g.setFont (DriftColours::fontOpts ((float) juce::jmin (13, b.getHeight() - 8), juce::Font::bold));
     g.drawText (b.getButtonText(), b.getLocalBounds(), juce::Justification::centred);
 }
 

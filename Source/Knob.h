@@ -24,7 +24,7 @@ struct Knob
         parent.addAndMakeVisible (slider);
 
         label.setText (name.toUpperCase(), juce::dontSendNotification);
-        label.setFont (juce::FontOptions (small ? 9.5f : 10.5f, juce::Font::bold));
+        label.setFont (DriftColours::fontOpts (small ? 9.5f : 10.5f, juce::Font::bold));
         label.setColour (juce::Label::textColourId, textDim);
         label.setJustificationType (juce::Justification::centred);
         label.setInterceptsMouseClicks (false, false);

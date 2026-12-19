@@ -28,6 +28,7 @@ class MomentaryButton : public juce::Component, public juce::SettableTooltipClie
 {
 public:
     MomentaryButton (juce::RangedAudioParameter& p, juce::String text, juce::Colour c);
+    void setAccent (juce::Colour c) { colour = c; repaint(); }
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
@@ -45,6 +46,7 @@ class ActionButton : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     ActionButton (juce::String t, juce::Colour c) : text (t), colour (c) {}
+    void setAccent (juce::Colour c) { colour = c; repaint(); }
     std::function<void()> onClick;
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override { down = true; repaint(); }
@@ -145,4 +147,23 @@ private:
     int numLines = 2, algo = 0, grains = 0;
     float loop = 0.0f;
     bool limiting = false, recording = true;
+};
+
+// Menue-Taste mit drei Strichen (oben rechts), wie bei den anderen Plugins
+class MenuButton : public juce::Component, public juce::SettableTooltipClient
+{
+public:
+    std::function<void()> onClick;
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override { down = true; repaint(); }
+    void mouseUp (const juce::MouseEvent& e) override
+    {
+        down = false; repaint();
+        if (getLocalBounds().contains (e.getPosition()) && onClick) onClick();
+    }
+    void mouseEnter (const juce::MouseEvent&) override { repaint(); }
+    void mouseExit (const juce::MouseEvent&) override { repaint(); }
+
+private:
+    bool down = false;
 };

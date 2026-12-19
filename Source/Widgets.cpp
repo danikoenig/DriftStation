@@ -44,7 +44,7 @@ void SegmentSwitch::paint (juce::Graphics& g)
             g.fillRoundedRectangle (seg, 4.0f);
         }
         g.setColour (on ? (i == 0 && firstOff ? text : bgBottom) : textDim);
-        g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+        g.setFont (DriftColours::fontOpts (10.5f, juce::Font::bold));
         g.drawFittedText (labels[i], seg.toNearestInt(), juce::Justification::centred, 1, 0.6f);
     }
 }
@@ -71,7 +71,7 @@ void MomentaryButton::paint (juce::Graphics& g)
     g.setColour (shown ? colour : (isMouseOver() ? colour.withAlpha (0.8f) : colour.withAlpha (0.4f)));
     g.drawRoundedRectangle (r, 7.0f, 1.3f);
     g.setColour (shown ? bgBottom : DriftColours::text);
-    g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (12.0f, juce::Font::bold));
     g.drawText (text, r, juce::Justification::centred);
 }
 
@@ -100,7 +100,7 @@ void ActionButton::paint (juce::Graphics& g)
     g.setColour (isMouseOver() ? colour : colour.withAlpha (0.4f));
     g.drawRoundedRectangle (r, 7.0f, 1.3f);
     g.setColour (DriftColours::text);
-    g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (11.0f, juce::Font::bold));
     g.drawText (text, r, juce::Justification::centred);
 }
 
@@ -147,7 +147,7 @@ bool AlgoSelector::hit (juce::Point<float> p, int& row, int& col) const
 void AlgoSelector::paint (juce::Graphics& g)
 {
     g.setColour (textDim);
-    g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (10.5f, juce::Font::bold));
     g.drawText ("ALGORITHM", getLocalBounds().removeFromTop (18), juce::Justification::centredLeft);
     g.drawText ("S   M   L", getLocalBounds().removeFromTop (18).withTrimmedRight (14), juce::Justification::centredRight);
 
@@ -167,10 +167,10 @@ void AlgoSelector::paint (juce::Graphics& g)
 
         auto txt = r.withTrimmedLeft (20.0f);
         g.setColour (sel ? text : text.withAlpha (0.75f));
-        g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
+        g.setFont (DriftColours::fontOpts (13.0f, juce::Font::bold));
         g.drawText (algoTitles[row], txt.withTrimmedBottom (r.getHeight() * 0.42f), juce::Justification::bottomLeft);
         g.setColour (sel ? col : textDim);
-        g.setFont (juce::FontOptions (10.5f));
+        g.setFont (DriftColours::fontOpts (10.5f));
         const int sz = sel ? size : (row == hoverRow && hoverCol >= 0 ? hoverCol : size);
         g.drawText (algoInfo[row][sz], txt.withTrimmedTop (r.getHeight() * 0.6f).withTrimmedRight (6.0f),
                     juce::Justification::topLeft);
@@ -213,7 +213,7 @@ void LevelBar::paint (juce::Graphics& g)
 {
     auto r = getLocalBounds().toFloat();
     g.setColour (textDim);
-    g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (10.0f, juce::Font::bold));
     g.drawText (title, r.removeFromLeft (38.0f), juce::Justification::centredLeft);
     auto bar = r.withSizeKeepingCentre (r.getWidth(), 8.0f);
     g.setColour (inset);
@@ -302,11 +302,11 @@ void MemoryView::paint (juce::Graphics& g)
     g.setColour (led);
     g.fillEllipse (juce::Rectangle<float> (8.0f, 8.0f).withCentre ({ c.x, mid.getY() + 16.0f }));
     g.setColour (text);
-    g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (12.0f, juce::Font::bold));
     g.drawText (algoTitles[juce::jlimit (0, 3, algo)], mid.withTrimmedTop (mid.getHeight() * 0.38f).withHeight (16.0f),
                 juce::Justification::centred);
     g.setColour (textDim);
-    g.setFont (juce::FontOptions (10.0f));
+    g.setFont (DriftColours::fontOpts (10.0f));
     juce::String sub;
     if (algo == 3) sub = juce::String (grains) + " grains";
     else
@@ -317,7 +317,7 @@ void MemoryView::paint (juce::Graphics& g)
     }
     g.drawText (sub, mid.withTrimmedTop (mid.getHeight() * 0.38f + 17.0f).withHeight (14.0f), juce::Justification::centred);
     g.setColour (recording ? rec : textDim.withAlpha (0.5f));
-    g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (9.5f, juce::Font::bold));
     g.drawText (recording ? "REC" : "PLAY", mid.withTrimmedTop (mid.getHeight() * 0.72f).withHeight (12.0f), juce::Justification::centred);
 }
 
@@ -411,15 +411,15 @@ void TempoFader::paint (juce::Graphics& g)
     const auto b = getLocalBounds().toFloat();
 
     g.setColour (textDim.withMultipliedAlpha (a));
-    g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (10.5f, juce::Font::bold));
     g.drawText ("TEMPO", b.withHeight (16.0f), juce::Justification::centred);
 
     g.setColour ((zero ? lit : warn).withMultipliedAlpha (a));
-    g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (14.0f, juce::Font::bold));
     g.drawText (zero ? juce::String ("0.0 %") : juce::String (pct > 0 ? "+" : "") + juce::String (pct, 1) + " %",
                 b.withTrimmedTop (18.0f).withHeight (18.0f), juce::Justification::centred);
     g.setColour (textDim.withMultipliedAlpha (a));
-    g.setFont (juce::FontOptions (10.0f));
+    g.setFont (DriftColours::fontOpts (10.0f));
     g.drawText (zero ? juce::String ("0 st") : juce::String (st > 0 ? "+" : "") + juce::String (st, 1) + " st",
                 b.withTrimmedTop (36.0f).withHeight (14.0f), juce::Justification::centred);
 
@@ -429,7 +429,7 @@ void TempoFader::paint (juce::Graphics& g)
     // Skala: oben Minus, unten Plus
     const float up = rangeIdx == 0 ? 8.0f : (rangeIdx == 1 ? 16.0f : 100.0f);
     const float down = rangeIdx == 0 ? 8.0f : (rangeIdx == 1 ? 16.0f : 50.0f);
-    g.setFont (juce::FontOptions (8.5f));
+    g.setFont (DriftColours::fontOpts (8.5f));
     for (int i = -4; i <= 4; ++i)
     {
         const float y = cy + half * (float) i / 4.0f;
@@ -471,4 +471,19 @@ void TempoFader::paint (juce::Graphics& g)
     g.setColour (textDim.withAlpha (0.45f * a));
     for (int i = -2; i <= 2; ++i)
         if (i != 0) g.drawLine (c.getX() + 6.0f, ky + 5.0f * (float) i, c.getRight() - 6.0f, ky + 5.0f * (float) i, 1.0f);
+}
+
+//==============================================================================
+void MenuButton::paint (juce::Graphics& g)
+{
+    using namespace DriftColours;
+    const bool over = isMouseOver();
+    auto r = getLocalBounds().toFloat().reduced (0.5f);
+    g.setColour (down || over ? knobTrack : card);
+    g.fillRoundedRectangle (r, 5.0f);
+    g.setColour (over ? accent.withAlpha (0.8f) : cardBorder.brighter (0.3f));
+    g.drawRoundedRectangle (r, 5.0f, 1.0f);
+    g.setColour (over ? text : text.withAlpha (0.8f));
+    for (int i = -1; i <= 1; ++i)
+        g.fillRoundedRectangle (r.getCentreX() - 7.0f, r.getCentreY() - 1.0f + (float) i * 5.0f, 14.0f, 2.0f, 1.0f);
 }

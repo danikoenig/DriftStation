@@ -53,6 +53,7 @@ CONTENT = {
   ]),
   ("#ff7a2f", "WINDOW", [
     ("Size", "Opens at 100 %. Drag the bottom right corner to resize, 70 % to 200 %."),
+    ("THEME", "Three-line button top right: Init, Light Gray, Dark, Colorblind. Saved with the project."),
   ]),
  ],
  "recipes": [
@@ -117,6 +118,7 @@ CONTENT = {
   ]),
   ("#ff7a2f", "FENSTER", [
     ("Grösse", "Öffnet bei 100 %. Ecke unten rechts ziehen zum Skalieren, 70 % bis 200 %."),
+    ("THEME", "Drei-Linien-Button oben rechts: Init, Light Gray, Dark, Colorblind. Wird mit dem Projekt gespeichert."),
   ]),
  ],
  "recipes": [

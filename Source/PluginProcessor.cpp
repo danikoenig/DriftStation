@@ -16,6 +16,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout DriftStationProcessor::creat
     juce::AudioProcessorValueTreeState::ParameterLayout l;
     auto attr = [] (auto fn) { return juce::AudioParameterFloatAttributes().withStringFromValueFunction (fn); };
 
+    // Theme wie bei den anderen Plugins (Init = Originalfarben)
+    l.add (std::make_unique<APC> (juce::ParameterID { ParamIDs::theme, 1 }, "Theme",
+                                  juce::StringArray { "Init", "Light Gray", "Dark", "Colorblind" }, 0));
     l.add (std::make_unique<APC> (juce::ParameterID { ParamIDs::algo, 1 }, "Algorithm",
                                   juce::StringArray { "2 Delays", "4 Delays", "Giant Reverb", "Granular" }, 0));
     l.add (std::make_unique<APC> (juce::ParameterID { ParamIDs::size, 1 }, "Size",

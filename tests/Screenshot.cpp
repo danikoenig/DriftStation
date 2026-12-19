@@ -1,3 +1,4 @@
+#include <cstdlib>
 // Rendert das GUI headless als PNG (docs/screenshot.png) und laesst vorher Audio durchlaufen
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginEditor.h"
@@ -10,6 +11,8 @@ int main (int argc, char** argv)
     DriftStationProcessor proc;
     proc.setPlayConfigDetails (2, 2, 48000.0, 512);
     proc.prepareToPlay (48000.0, 512);
+    if (auto* th = std::getenv ("DRIFT_THEME"))
+        proc.apvts.getParameter (ParamIDs::theme)->setValueNotifyingHost (proc.apvts.getParameter (ParamIDs::theme)->convertTo0to1 ((float) std::atoi (th)));
     if (argc > 2)
     {
         proc.apvts.getParameter (ParamIDs::algo)->setValueNotifyingHost (proc.apvts.getParameter (ParamIDs::algo)->convertTo0to1 ((float) std::atoi (argv[2])));

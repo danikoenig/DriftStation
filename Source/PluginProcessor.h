@@ -26,6 +26,7 @@ namespace ParamIDs
     inline const juce::String tempoRange { "temporange" };
     inline const juce::String gate      { "gate" };
     inline const juce::String monoIn    { "monoin" };
+    inline const juce::String theme     { "theme" };
 }
 
 // Varispeed: Fader -1..+1 und Bereich (0 = +/-8 %, 1 = +/-16 %, 2 = TAPE) ergeben das Tempo-Verhaeltnis.

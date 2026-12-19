@@ -20,6 +20,8 @@ DriftPanel::DriftPanel (DriftStationProcessor& p)
       tempoRangeSwitch (*p.apvts.getParameter (ParamIDs::tempoRange), { "8", "16", "TAPE" }, warn, false),
       eraseButton (*p.apvts.getParameter (ParamIDs::erase), "ERASE", warn)
 {
+    DriftColours::activate ((int) p.apvts.getRawParameterValue (ParamIDs::theme)->load());
+    lnf.applyTheme();
     setLookAndFeel (&lnf);
 
     addAndMakeVisible (algoSelector);
@@ -84,6 +86,11 @@ DriftPanel::DriftPanel (DriftStationProcessor& p)
     clearButton.setTooltip ("Clear the whole memory instantly.");
     clearButton.onClick = [this] { processor.clearMemory(); };
 
+    addAndMakeVisible (menuButton);
+    menuButton.setTooltip ("Settings: theme");
+    menuButton.onClick = [this] { showMenu(); };
+    applyTheme ((int) p.apvts.getRawParameterValue (ParamIDs::theme)->load());
+
     setSize (W, H);
     startTimerHz (20);
 }
@@ -108,6 +115,9 @@ void DriftPanel::setupToggle (juce::ToggleButton& b, const juce::String& t, juce
 
 void DriftPanel::timerCallback()
 {
+    const int wantTheme = juce::roundToInt (processor.apvts.getRawParameterValue (ParamIDs::theme)->load());
+    if (wantTheme != themeIdx) applyTheme (wantTheme);
+
     inBar.set (processor.inLevel.load(), processor.inClip.load());
     loopBar.set (processor.engine.loopLevel.load(), processor.engine.limiting.load());
 
@@ -133,6 +143,7 @@ void DriftPanel::timerCallback()
 
 void DriftPanel::paint (juce::Graphics& g)
 {
+    DriftColours::activate (themeIdx);
     g.setGradientFill (juce::ColourGradient (bgTop, 0.0f, 0.0f, bgBottom, 0.0f, (float) getHeight(), false));
     g.fillAll();
 
@@ -147,10 +158,10 @@ void DriftPanel::paint (juce::Graphics& g)
         g.fillEllipse (cx + 5.0f, cy - 10.5f, 5.0f, 5.0f);
     }
     g.setColour (text);
-    g.setFont (juce::FontOptions (19.0f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (19.0f, juce::Font::bold));
     g.drawText ("DRIFT STATION", header.getX() + 34, header.getY() + 4, 220, 22, juce::Justification::centredLeft);
     g.setColour (textDim);
-    g.setFont (juce::FontOptions (11.0f));
+    g.setFont (DriftColours::fontOpts (11.0f));
     g.drawText (juce::String::fromUTF8 ("by Dani Koenig  \xc2\xb7  v") + JucePlugin_VersionString,
                 header.getX() + 34, header.getY() + 24, 220, 14, juce::Justification::centredLeft);
 
@@ -164,7 +175,7 @@ void DriftPanel::paint (juce::Graphics& g)
     }
 
     g.setColour (textDim);
-    g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+    g.setFont (DriftColours::fontOpts (10.5f, juce::Font::bold));
     g.drawText ("HPF", hpfLabel, juce::Justification::centredLeft);
     g.drawText ("LPF", lpfLabel, juce::Justification::centredLeft);
     g.drawText ("RECORD", recLabel, juce::Justification::centredLeft);
@@ -175,6 +186,8 @@ void DriftPanel::resized()
 {
     auto area = getLocalBounds().reduced (margin);
     auto header = area.removeFromTop (headerH);
+    menuButton.setBounds (header.removeFromRight (30).withSizeKeepingCentre (30, 26));
+    header.removeFromRight (14);
     auto meters = header.removeFromRight (300);
     inBar.setBounds (meters.removeFromLeft (145).withSizeKeepingCentre (145, 18));
     meters.removeFromLeft (10);
@@ -251,6 +264,8 @@ DriftStationEditor::DriftStationEditor (DriftStationProcessor& p)
 
 void DriftStationEditor::paint (juce::Graphics& g)
 {
+    // Vor allen Kindern: das Theme dieser Instanz aktivieren (mehrere Fenster koennen verschiedene Themes haben)
+    DriftColours::activate (juce::roundToInt (proc.apvts.getRawParameterValue (ParamIDs::theme)->load()));
     g.fillAll (bgBottom);
 }
 
@@ -261,4 +276,64 @@ void DriftStationEditor::resized()
     panel.setBounds (0, 0, W, H);
     panel.setTransform (juce::AffineTransform::scale (s));
     proc.uiScale.store (s);
+}
+
+//==============================================================================
+// Theme
+void DriftPanel::applyTheme (int index)
+{
+    themeIdx = juce::jlimit (0, 3, index);
+    DriftColours::activate (themeIdx);
+    lnf.applyTheme();
+    refreshColours();
+    sendLookAndFeelChange();
+    if (auto* top = getParentComponent()) top->repaint();
+    repaint();
+}
+
+// Farben, die beim Aufbau fest an Bauteile vergeben werden, aus dem aktiven Theme neu setzen
+void DriftPanel::refreshColours()
+{
+    auto knob = [] (Knob& k, juce::Colour c)
+    {
+        k.slider.getProperties().set ("accent", c.toString());
+        k.label.setColour (juce::Label::textColourId, textDim);
+        k.label.setFont (DriftColours::fontOpts (10.5f, juce::Font::bold));
+        k.slider.repaint();
+    };
+    knob (kIn, text);       knob (kBlur, accent);  knob (kDrift, accent);  knob (kTranspose, warn);
+    knob (kSupcom, accent2); knob (kFb, accent);   knob (kLimit, text);    knob (kMix, accent);
+    kMix.label.setColour (juce::Label::textColourId, text);
+
+    hpfSwitch.setAccent (accent);
+    lpfSwitch.setAccent (accent);
+    recSwitch.setAccent (rec);
+    gateSwitch.setAccent (textDim.brighter (0.4f));
+    tempoRangeSwitch.setAccent (warn);
+    eraseButton.setAccent (warn);
+    clearButton.setAccent (clip);
+    reverseButton.getProperties().set ("accent", accent2.toString());
+    monoButton.getProperties().set ("accent", textDim.brighter (0.4f).toString());
+}
+
+void DriftPanel::showMenu()
+{
+    juce::PopupMenu m;
+    m.setLookAndFeel (&lnf);
+    m.addSectionHeader ("THEME");
+    const auto names = DriftColours::themeNames();
+    for (int i = 0; i < names.size(); ++i)
+        m.addItem (i + 1, names[i], true, i == themeIdx);
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&menuButton).withMinimumWidth (170),
+                     [safe = juce::Component::SafePointer<DriftPanel> (this)] (int r)
+    {
+        if (safe == nullptr || r <= 0) return;
+        if (auto* prm = safe->processor.apvts.getParameter (ParamIDs::theme))
+        {
+            prm->beginChangeGesture();
+            prm->setValueNotifyingHost (prm->convertTo0to1 ((float) (r - 1)));
+            prm->endChangeGesture();
+        }
+        safe->applyTheme (r - 1);
+    });
 }
